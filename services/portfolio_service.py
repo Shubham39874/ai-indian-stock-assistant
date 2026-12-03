@@ -23,7 +23,8 @@ def evaluate_portfolio() -> Dict[str, Any]:
 
         df = fetch_price_history(sym, period="6mo")
         tech = compute_technicals(df)
-        cmp = tech.get("cmp") if tech.get("available") else avg_p
+        raw_cmp = tech.get("cmp") if tech.get("available") else None
+        cmp = float(raw_cmp) if raw_cmp is not None else avg_p
 
         curr_val = qty * cmp
         pnl_abs = curr_val - invested
@@ -31,7 +32,8 @@ def evaluate_portfolio() -> Dict[str, Any]:
 
         # Preliminary rule-based signal
         trend = tech.get("trend", "Neutral")
-        rsi = tech.get("rsi_14", 50)
+        rsi = tech.get("rsi_14")
+        rsi = float(rsi) if rsi is not None else 50.0
         if pnl_pct < -12 and trend == "Bearish":
             action_hint = "EXIT / REVIEW STOP LOSS"
         elif pnl_pct > 25 and rsi > 72:
