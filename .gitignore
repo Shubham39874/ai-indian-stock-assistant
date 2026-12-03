@@ -1,0 +1,26 @@
+# Credentials & Secrets
+.env
+.env.*
+*.env
+.streamlit/secrets.toml
+
+# Python virtual environments
+venv/
+env/
+.venv/
+
+# Python cache & bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local SQLite database (auto-created on server)
+*.db
+*.sqlite3
+
+# Editor & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
