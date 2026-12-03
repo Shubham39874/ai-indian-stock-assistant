@@ -77,23 +77,24 @@ def score_candidate(
 
     # 3. TECHNICALS & PRICE POSITION (Max 15)
     t_score = 0.0
-    if technicals.get("available"):
-        cmp = technicals["cmp"]
+    cmp = technicals.get("cmp")
+    if technicals.get("available") and cmp is not None:
         dma50 = technicals.get("dma_50")
         dma200 = technicals.get("dma_200")
-        rsi = technicals.get("rsi_14", 50)
-        macd = technicals.get("macd", 0)
-        sig = technicals.get("macd_signal", 0)
+        rsi = technicals.get("rsi_14")
+        macd = technicals.get("macd")
+        sig = technicals.get("macd_signal")
 
-        if dma200 and cmp > dma200:
+        if dma200 is not None and cmp > dma200:
             t_score += 5.0
-        if dma50 and cmp > dma50:
+        if dma50 is not None and cmp > dma50:
             t_score += 3.0
-        if 45 <= rsi <= 68:
-            t_score += 4.0  # Sweet spot: healthy momentum without extreme overbought
-        elif 35 <= rsi < 45:
-            t_score += 2.5
-        if macd > sig:
+        if rsi is not None:
+            if 45 <= rsi <= 68:
+                t_score += 4.0  # Sweet spot: healthy momentum without extreme overbought
+            elif 35 <= rsi < 45:
+                t_score += 2.5
+        if macd is not None and sig is not None and macd > sig:
             t_score += 3.0
     else:
         missing_penalties.append("Technical history unavailable")
@@ -140,12 +141,12 @@ def score_candidate(
 
     # 7. RISK ASSESSMENT (Max 10 - Higher score means better risk profile)
     r_score = 8.0
-    if technicals.get("available"):
-        rsi = technicals.get("rsi_14", 50)
-        dist_high = abs(technicals.get("dist_from_52w_high_pct", 0))
-        if rsi > 75:
+    if technicals.get("available") and cmp is not None:
+        rsi = technicals.get("rsi_14")
+        dist_high = technicals.get("dist_from_52w_high_pct")
+        if rsi is not None and rsi > 75:
             r_score -= 2.5  # Overbought risk
-        if dist_high < 1.5:
+        if dist_high is not None and abs(dist_high) < 1.5:
             r_score -= 1.0  # Chasing right at resistance
     if neg_news > 0:
         r_score -= min(3.0, neg_news * 1.5)

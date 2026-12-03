@@ -5,8 +5,12 @@ from utils.calculations import safe_round
 
 def compute_technicals(df: pd.DataFrame) -> Dict[str, Any]:
     """Computes DMAs, RSI(14), MACD, ATR, Volume trend, and 52-week stats."""
-    if df is None or df.empty or len(df) < 20:
+    if df is None or df.empty:
         return {"available": False, "error": "Insufficient historical price data"}
+
+    df = df.dropna(subset=["Close"])
+    if len(df) < 20 or pd.isna(df["Close"].iloc[-1]):
+        return {"available": False, "error": "Insufficient valid closing prices"}
 
     close = df["Close"]
     high = df["High"]
